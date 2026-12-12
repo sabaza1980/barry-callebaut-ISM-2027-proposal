@@ -4,6 +4,14 @@
     "outputDirectory": ".",
     "rewrites": [
         {
+            "source": "/ffgdemo/register",
+            "destination": "/ffgdemo/register/index.html"
+        },
+        {
+            "source": "/ffgdemo/register/",
+            "destination": "/ffgdemo/register/index.html"
+        },
+        {
             "source": "/ffgdemo",
             "destination": "/ffgdemo/index.html"
         },

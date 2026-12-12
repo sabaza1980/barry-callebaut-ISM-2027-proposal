@@ -48,6 +48,7 @@ nav.main a.on{border-bottom:2px solid var(--ink);padding-bottom:3px}
     <button data-sim="direct">Direct visit</button>
     <button data-sim="yes">Clicked Yes in email</button>
     <button data-sim="no">Clicked No in email</button>
+    <button data-sim="reg">Registration open</button>
   </div>
 </div></div>
 <div class="util"><div class="wrap"><a href="#">MyCallebaut</a><a href="#">Careers</a><a href="#">Contact</a><a href="#">Other Countries · English</a></div></div>
@@ -77,7 +78,7 @@ nav.main a.on{border-bottom:2px solid var(--ink);padding-bottom:3px}
   <section class="hero">
     <img src="/ffgdemo/img/hero.jpg" alt="Cacao pod surrounded by beans and chocolate">
     <div class="t">
-      <span class="ey">Save the date · Investor Day 2027</span>
+      <span class="ey" id="heroEy">Save the date · Investor Day 2027</span>
       <h1><span>Focus for Growth</span><br><span>in action</span></h1>
     </div>
   </section>
@@ -160,14 +161,18 @@ body.answered .thanks{display:block;animation:in .4s ease}
 .ask .btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end}
 .ask .done{display:none;font-size:17px}
 body.answered .ask .btns{display:none}
+.regcta{display:none;text-align:right}
+body.reg .ask .btns{display:none}
+body.reg .regcta{display:block}
+@media(max-width:820px){.regcta{text-align:left}}
 body.answered .ask .done{display:block;text-align:right}
 @media(max-width:820px){.ask .wrap{grid-template-columns:1fr}.ask .btns{justify-content:flex-start}.ask .btns .pill{flex:1 1 220px;justify-content:center}body.answered .ask .done{text-align:left}}
 </style>
 <section class="ask" id="ask">
   <div class="wrap">
     <div>
-      <h2>Will you join us?</h2>
-      <p>Let us know below, and your personal invitation and registration link will follow.</p>
+      <h2 id="askT">Will you join us?</h2>
+      <p id="askP">Let us know below, and your personal invitation and registration link will follow.</p>
     </div>
     <div>
       <div class="btns">
@@ -175,6 +180,7 @@ body.answered .ask .done{display:block;text-align:right}
         <button class="pill ghost" data-r="no">I can't make it</button>
       </div>
       <div class="done" id="askDone"></div>
+      <div class="regcta"><a class="pill" href="/ffgdemo/register?id=DEMO">Register now</a></div>
     </div>
   </div>
 </section>
@@ -236,7 +242,13 @@ footer .meta{border-top:1px solid rgba(255,255,255,.15);margin-top:36px;padding-
     if (scroll) { thanks.scrollIntoView({ block: 'center' }); thanks.focus({ preventScroll: true }); }
     mark(r);
   }
-  function reset() { body.classList.remove('answered'); mark('direct'); }
+  function setReg(on) {
+    body.classList.toggle('reg', on);
+    document.getElementById('heroEy').textContent = on ? 'Registration open · Investor Day 2027' : 'Save the date · Investor Day 2027';
+    document.getElementById('askT').textContent = on ? 'Register for Investor Day 2027' : 'Will you join us?';
+    document.getElementById('askP').textContent = on ? 'Tell us how you will join us, which nights you need and how you are travelling. It takes about three minutes.' : 'Let us know below, and your personal invitation and registration link will follow.';
+  }
+  function reset() { body.classList.remove('answered'); setReg(false); mark('direct'); }
   function mark(k) { document.querySelectorAll('[data-sim]').forEach(b => b.setAttribute('aria-pressed', b.dataset.sim === k)); }
 
   document.querySelectorAll('[data-r]').forEach(b => b.addEventListener('click', () => answer(b.dataset.r, 'page', true)));
@@ -244,12 +256,13 @@ footer .meta{border-top:1px solid rgba(255,255,255,.15);margin-top:36px;padding-
   document.querySelectorAll('[data-sim]').forEach(b => b.addEventListener('click', () => {
     const k = b.dataset.sim, u = new URL(location.href);
     if (k === 'direct') { u.search = ''; reset(); window.scrollTo(0, 0); }
-    else { u.search = '?r=' + k + '&id=DEMO123'; answer(k, 'email', true); }
+    else if (k === 'reg') { u.search = '?phase=registration'; reset(); setReg(true); mark('reg'); document.getElementById('ask').scrollIntoView({ block: 'center' }); }
+    else { u.search = '?r=' + k + '&id=DEMO123'; setReg(false); answer(k, 'email', true); }
     history.replaceState(null, '', u);
   }));
 
   const r = params.get('r');
-  if (r === 'yes' || r === 'no') answer(r, 'email', true); else mark('direct');
+  if (r === 'yes' || r === 'no') answer(r, 'email', true); else if (params.get('phase') === 'registration') { setReg(true); mark('reg'); } else mark('direct');
 }
 </script>
 </body>
